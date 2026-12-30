@@ -3,13 +3,15 @@ package com.ramu.volumecontrol;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.database.ContentObserver;
 import android.media.AudioManager;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
-import android.view.View;
 import android.widget.Button;
 import android.widget.SeekBar;
 import android.widget.TextView;
@@ -22,7 +24,11 @@ public class MainActivity extends Activity {
 
     private AudioManager audioManager;
     private ContentObserver volumeObserver;
+    private SharedPreferences prefs;
     private final Map<Integer, Integer> lastNonZeroVolume = new HashMap<>();
+
+    private TextView txtOverlayStatus;
+    private Button btnToggleOverlay, btnSideLeft, btnSideRight;
 
     private SeekBar seekMedia, seekRing, seekAlarm;
     private TextView txtMediaLabel, txtRingLabel, txtAlarmLabel;
@@ -33,7 +39,17 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        prefs = getSharedPreferences(FloatingVolumeService.PREFS_NAME, MODE_PRIVATE);
         audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+
+        txtOverlayStatus = findViewById(R.id.txtOverlayStatus);
+        btnToggleOverlay = findViewById(R.id.btnToggleOverlay);
+        btnSideLeft = findViewById(R.id.btnSideLeft);
+        btnSideRight = findViewById(R.id.btnSideRight);
+
+        btnToggleOverlay.setOnClickListener(v -> handleOverlayToggle());
+        btnSideLeft.setOnClickListener(v -> setOverlaySide("left"));
+        btnSideRight.setOnClickListener(v -> setOverlaySide("right"));
 
         seekMedia = findViewById(R.id.seekMedia);
         txtMediaLabel = findViewById(R.id.txtMediaLabel);
@@ -97,6 +113,14 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         refreshAll();
+
+        // Automatically start the floating side panel by default once permission is granted
+        boolean wantsOverlay = prefs.getBoolean(FloatingVolumeService.KEY_ENABLED, true);
+        if (wantsOverlay && Settings.canDrawOverlays(this) && !FloatingVolumeService.isRunning) {
+            startOverlayService();
+        }
+        updateOverlayCardUi();
+
         getContentResolver().registerContentObserver(
                 Settings.System.CONTENT_URI,
                 true,
@@ -109,6 +133,82 @@ public class MainActivity extends Activity {
         super.onPause();
         if (volumeObserver != null) {
             getContentResolver().unregisterContentObserver(volumeObserver);
+        }
+    }
+
+    private void handleOverlayToggle() {
+        if (!Settings.canDrawOverlays(this)) {
+            prefs.edit().putBoolean(FloatingVolumeService.KEY_ENABLED, true).apply();
+            Toast.makeText(
+                    this,
+                    "Allow 'Display over other apps' for Volume Control, then press Back.",
+                    Toast.LENGTH_LONG
+            ).show();
+            Intent permIntent = new Intent(
+                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:" + getPackageName())
+            );
+            startActivity(permIntent);
+            return;
+        }
+
+        if (FloatingVolumeService.isRunning) {
+            prefs.edit().putBoolean(FloatingVolumeService.KEY_ENABLED, false).apply();
+            stopService(new Intent(this, FloatingVolumeService.class));
+            Toast.makeText(this, "Floating side button turned off", Toast.LENGTH_SHORT).show();
+        } else {
+            prefs.edit().putBoolean(FloatingVolumeService.KEY_ENABLED, true).apply();
+            startOverlayService();
+            Toast.makeText(this, "Floating side button active over all apps", Toast.LENGTH_SHORT).show();
+        }
+
+        new Handler(Looper.getMainLooper()).postDelayed(this::updateOverlayCardUi, 200);
+    }
+
+    private void startOverlayService() {
+        Intent serviceIntent = new Intent(this, FloatingVolumeService.class);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            startForegroundService(serviceIntent);
+        } else {
+            startService(serviceIntent);
+        }
+    }
+
+    private void setOverlaySide(String side) {
+        prefs.edit().putString(FloatingVolumeService.KEY_SIDE, side).apply();
+        if (Settings.canDrawOverlays(this) && FloatingVolumeService.isRunning) {
+            Intent updateIntent = new Intent(this, FloatingVolumeService.class);
+            updateIntent.setAction(FloatingVolumeService.ACTION_UPDATE_SIDE);
+            updateIntent.putExtra(FloatingVolumeService.EXTRA_SIDE, side);
+            startService(updateIntent);
+        }
+        updateOverlayCardUi();
+        Toast.makeText(this, "Docked on " + side + " side", Toast.LENGTH_SHORT).show();
+    }
+
+    private void updateOverlayCardUi() {
+        String side = prefs.getString(FloatingVolumeService.KEY_SIDE, "right");
+        String sideLabel = "left".equals(side) ? "Left" : "Right";
+
+        btnSideLeft.setBackgroundResource(
+                "left".equals(side) ? R.drawable.btn_primary_bg : R.drawable.btn_step_bg
+        );
+        btnSideRight.setBackgroundResource(
+                "right".equals(side) ? R.drawable.btn_primary_bg : R.drawable.btn_step_bg
+        );
+
+        if (!Settings.canDrawOverlays(this)) {
+            txtOverlayStatus.setText("Permission needed: Allow 'Display over other apps' once so the button appears over all apps.");
+            btnToggleOverlay.setText("Allow & Enable Floating Side Button");
+            btnToggleOverlay.setBackgroundResource(R.drawable.btn_primary_bg);
+        } else if (FloatingVolumeService.isRunning) {
+            txtOverlayStatus.setText("Active on " + sideLabel + " side (stays visible in all apps).");
+            btnToggleOverlay.setText("Turn Off Floating Side Button");
+            btnToggleOverlay.setBackgroundResource(R.drawable.btn_step_bg);
+        } else {
+            txtOverlayStatus.setText("Off (Saved side: " + sideLabel + ").");
+            btnToggleOverlay.setText("Turn On Floating Side Button");
+            btnToggleOverlay.setBackgroundResource(R.drawable.btn_primary_bg);
         }
     }
 

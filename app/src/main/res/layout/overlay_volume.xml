@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+
+    <!-- COLLAPSED DOCKED HANDLE (ASSIST BUTTON) -->
+    <LinearLayout
+        android:id="@+id/collapsedHandle"
+        android:layout_width="46dp"
+        android:layout_height="72dp"
+        android:background="@drawable/overlay_tab_right_bg"
+        android:contentDescription="Open floating volume panel. Drag up or down to move."
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="4dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="VOL"
+            android:textColor="#38BDF8"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="+ / -"
+            android:textColor="#E2E8F0"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- EXPANDED FLOATING VOLUME PANEL -->
+    <LinearLayout
+        android:id="@+id/expandedPanel"
+        android:layout_width="265dp"
+        android:layout_height="wrap_content"
+        android:background="@drawable/overlay_panel_bg"
+        android:orientation="vertical"
+        android:padding="14dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Volume"
+                android:textColor="#F8FAFC"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/ovBtnSwitchSide"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/btn_step_bg"
+                android:contentDescription="Switch panel between left and right side"
+                android:minWidth="0dp"
+                android:paddingLeft="10dp"
+                android:paddingRight="10dp"
+                android:text="Side"
+                android:textAllCaps="false"
+                android:textColor="#E2E8F0"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/ovBtnClose"
+                android:layout_width="36dp"
+                android:layout_height="34dp"
+                android:background="@drawable/btn_step_bg"
+                android:contentDescription="Minimize volume panel"
+                android:minWidth="0dp"
+                android:text="X"
+                android:textColor="#F8FAFC"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- MEDIA ROW -->
+        <TextView
+            android:id="@+id/ovTxtMedia"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Media: 0%"
+            android:textColor="#E2E8F0"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/ovBtnMediaDown"
+                android:layout_width="42dp"
+                android:layout_height="38dp"
+                android:background="@drawable/btn_step_bg"
+                android:contentDescription="Decrease media volume"
+                android:minWidth="0dp"
+                android:text="-"
+                android:textColor="#F8FAFC"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <SeekBar
+                android:id="@+id/ovSeekMedia"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:contentDescription="Media volume slider" />
+
+            <Button
+                android:id="@+id/ovBtnMediaUp"
+                android:layout_width="42dp"
+                android:layout_height="38dp"
+                android:background="@drawable/btn_primary_bg"
+                android:contentDescription="Increase media volume"
+                android:minWidth="0dp"
+                android:text="+"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- RINGTONE ROW -->
+        <TextView
+            android:id="@+id/ovTxtRing"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Ringtone: 0%"
+            android:textColor="#E2E8F0"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/ovBtnRingDown"
+                android:layout_width="42dp"
+                android:layout_height="38dp"
+                android:background="@drawable/btn_step_bg"
+                android:contentDescription="Decrease ringtone volume"
+                android:minWidth="0dp"
+                android:text="-"
+                android:textColor="#F8FAFC"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <SeekBar
+                android:id="@+id/ovSeekRing"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:contentDescription="Ringtone volume slider" />
+
+            <Button
+                android:id="@+id/ovBtnRingUp"
+                android:layout_width="42dp"
+                android:layout_height="38dp"
+                android:background="@drawable/btn_primary_bg"
+                android:contentDescription="Increase ringtone volume"
+                android:minWidth="0dp"
+                android:text="+"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- ALARM ROW -->
+        <TextView
+            android:id="@+id/ovTxtAlarm"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Alarm: 0%"
+            android:textColor="#E2E8F0"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/ovBtnAlarmDown"
+                android:layout_width="42dp"
+                android:layout_height="38dp"
+                android:background="@drawable/btn_step_bg"
+                android:contentDescription="Decrease alarm volume"
+                android:minWidth="0dp"
+                android:text="-"
+                android:textColor="#F8FAFC"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <SeekBar
+                android:id="@+id/ovSeekAlarm"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:contentDescription="Alarm volume slider" />
+
+            <Button
+                android:id="@+id/ovBtnAlarmUp"
+                android:layout_width="42dp"
+                android:layout_height="38dp"
+                android:background="@drawable/btn_primary_bg"
+                android:contentDescription="Increase alarm volume"
+                android:minWidth="0dp"
+                android:text="+"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/ovBtnSystemPanel"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:background="@drawable/btn_step_bg"
+            android:contentDescription="Open Android system volume panel"
+            android:text="System Panel"
+            android:textAllCaps="false"
+            android:textColor="#38BDF8"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+    </LinearLayout>
+
+</FrameLayout>
